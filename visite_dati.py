@@ -52,6 +52,10 @@ FILE_PATTI = BASE / "dati" / "patti.json"
 # (confermate dal Trend al 26.11)
 CAMBI_PORTAFOGLI = {"0298": "ROSALBA SOMMA", "0243": "VANESSA MASO"}
 MESE = (2026, 12)
+# pesi del variabile per pista (dicembre 2026, Federica 2/12): di norma fisso+mobile 70, energia 15,
+# patto 15; Frau e Palermo hanno una pista unica, somma dei target PMI ed energia, che pesa 85
+PESI = {"fm": 70, "e": 15, "patto": 15}
+PESI_CBE = {"MARTINA FRAU": {"fme": 85, "patto": 15}, "ORIANA PALERMO": {"fme": 85, "patto": 15}}
 
 MARKUP = {"f": 1.10, "m": 1.17, "e": 1.0}
 SIGLA = {"Fisso": "f", "Mobile": "m", "Energia": "e"}
@@ -213,6 +217,7 @@ def main():
                "negozi": sorted(negozi, key=lambda n: n["loc"]),
                # target delle piste del CBE: maggiorazione sul totale, mai negozio per negozio
                "target": {k: round(tgt_cbe[cbe][k] * MARKUP[k]) for k in "fme"},
+               "pesi": PESI_CBE.get(cbe, PESI),
                # focus: i negozi stanno in "negozi"; mantieni/italia: il patto passa intero
                "patto": {"tipo": patto.get("tipo")} if patto.get("tipo") in (None, "focus") else
                         {k: v for k, v in patto.items() if k != "negozi"}}
