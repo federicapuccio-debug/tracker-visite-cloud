@@ -38,12 +38,20 @@ USCITA = BASE / "visite dati"
 # ---- da aggiornare ogni mese
 # versione cloud: tutto dentro il repository
 FILE_TARGET = BASE / "dati" / "target.xlsx"
-FOGLIO_TARGET = "NOVEMBRE"   # i fogli si chiamano "<MESE> store" e "<MESE> corner"
+FOGLIO_TARGET = None   # i fogli si chiamano "<MESE> store" e "<MESE> corner" (None = li trova da solo;
+                       # il file di dicembre ha ancora i fogli "NOVEMBRE")
+# dicembre: il file arrivato il 2/12 non ha l'energia -> per decisione di Federica (2/12)
+# si usa provvisoriamente l'energia di novembre, finche' non arriva quella vera
+FILE_TARGET_ENERGIA = BASE / "dati" / "target_energia.xlsx"
+# negozi senza energia in nessuno dei due file: Martignacco era fuori dal file di novembre,
+# il suo target energia di novembre (12) e' quello del Trend al 26.11
+ENERGIA_MANCANTE = {"0305": 12}
 FILE_PORTAFOGLI = BASE / "dati" / "portafogli.xlsx"
 FILE_PATTI = BASE / "dati" / "patti.json"
 # assegnazioni del Trend al 31.10 che il file dei portafogli di ottobre non ha
+# (confermate dal Trend al 26.11)
 CAMBI_PORTAFOGLI = {"0298": "ROSALBA SOMMA", "0243": "VANESSA MASO"}
-MESE = (2026, 11)
+MESE = (2026, 12)
 
 MARKUP = {"f": 1.10, "m": 1.17, "e": 1.0}
 SIGLA = {"Fisso": "f", "Mobile": "m", "Energia": "e"}
@@ -59,27 +67,47 @@ def nome_proprio(s):
                     for w in s.split())
 
 
-def leggi_target():
-    """Target del file per negozio: store e corner (sui corner TGT ACCESSI BU va sul fisso)."""
-    wb = openpyxl.load_workbook(FILE_TARGET, data_only=True, read_only=True)
+def _fogli(wb, suffisso):
+    if FOGLIO_TARGET:
+        return wb[FOGLIO_TARGET + " " + suffisso]
+    return next(wb[n] for n in wb.sheetnames if n.lower().endswith(" " + suffisso))
+
+
+def _leggi_file_target(percorso):
+    """Target per negozio di un file: store e corner (sui corner TGT ACCESSI BU va sul fisso).
+    La pista che manca nel file resta None."""
+    wb = openpyxl.load_workbook(percorso, data_only=True, read_only=True)
     tgt = {}
-    righe = list(wb[FOGLIO_TARGET + " store"].iter_rows(values_only=True))
-    # la riga d'intestazione non e' sempre la stessa (ottobre: 2, novembre: 4)
+    righe = list(_fogli(wb, "store").iter_rows(values_only=True))
+    # la riga d'intestazione non e' sempre la stessa (ottobre: 2, novembre: 4, dicembre: 3)
     i = next(i for i, r in enumerate(righe) if r and r[0] == "CDC")
     h = [str(x).strip() if x else "" for x in righe[i]]
+    col = lambda r, nome: (r[h.index(nome)] or 0) if nome in h else None
     for r in righe[i + 1:]:
         if r[h.index("CDC")]:
             tgt[str(r[h.index("CDC")]).zfill(4)] = {
-                "f": r[h.index("PMI FISSO")] or 0, "m": r[h.index("PMI MOBILE")] or 0,
-                "e": r[h.index("TIM ENERGIA")] or 0}
-    righe = list(wb[FOGLIO_TARGET + " corner"].iter_rows(values_only=True))
+                "f": col(r, "PMI FISSO"), "m": col(r, "PMI MOBILE"), "e": col(r, "TIM ENERGIA")}
+    righe = list(_fogli(wb, "corner").iter_rows(values_only=True))
     i = next(i for i, r in enumerate(righe) if r and "Cdc" in r)
     h = [str(x).strip() if x else "" for x in righe[i]]
     for r in righe[i + 1:]:
         if r[h.index("Cdc")]:
             tgt[str(r[h.index("Cdc")]).zfill(4)] = {
-                "f": r[h.index("TGT ACCESSI BU")] or 0, "m": 0, "e": r[h.index("TGT ENERGIA")] or 0}
+                "f": col(r, "TGT ACCESSI BU"), "m": 0, "e": col(r, "TGT ENERGIA")}
     wb.close()
+    return tgt
+
+
+def leggi_target():
+    """Target del mese per negozio; l'energia che manca si prende da FILE_TARGET_ENERGIA."""
+    tgt = _leggi_file_target(FILE_TARGET)
+    vecchio = _leggi_file_target(FILE_TARGET_ENERGIA) if FILE_TARGET_ENERGIA else {}
+    for cdc, t in tgt.items():
+        for k in "fme":
+            if t[k] is None:
+                t[k] = (vecchio.get(cdc, {}).get(k) or 0)
+        if not t["e"] and cdc in ENERGIA_MANCANTE:
+            t["e"] = ENERGIA_MANCANTE[cdc]
     return tgt
 
 
@@ -146,7 +174,9 @@ def main():
     if not giorni:
         print("Nessun report realtime leggibile.")
         return 1
-    patti = json.loads(FILE_PATTI.read_text(encoding="utf-8"))["cbe"] if FILE_PATTI.exists() else {}
+    patti = json.loads(FILE_PATTI.read_text(encoding="utf-8")) if FILE_PATTI.exists() else {}
+    # patti di un altro mese (o ancora da decidere): non si caricano
+    patti = patti.get("cbe", {}) if patti.get("mese") == "%d-%02d" % MESE else {}
 
     # giorno chiuso = ha la fotografia serale (dalle 22); l'ultimo giorno puo' essere a meta'
     ultimo_giorno, ultimo_istante = max(giorni)
@@ -183,8 +213,9 @@ def main():
                "negozi": sorted(negozi, key=lambda n: n["loc"]),
                # target delle piste del CBE: maggiorazione sul totale, mai negozio per negozio
                "target": {k: round(tgt_cbe[cbe][k] * MARKUP[k]) for k in "fme"},
-               "patto": {"tipo": patto.get("tipo")} if patto.get("tipo") != "mantieni" else
-                        {"tipo": "mantieni", "fisso_mobile": patto["fisso_mobile"], "energia": patto["energia"]}}
+               # focus: i negozi stanno in "negozi"; mantieni/italia: il patto passa intero
+               "patto": {"tipo": patto.get("tipo")} if patto.get("tipo") in (None, "focus") else
+                        {k: v for k, v in patto.items() if k != "negozi"}}
         (USCITA / (slug(cbe) + ".json")).write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
     stato = {"ultimo_giorno": ultimo_giorno.isoformat(), "giorno_chiuso": chiuso,
              "ultimo_invio": ultimo_istante.strftime("%Y-%m-%d %H:%M"), "mese": "%d-%02d" % MESE,
