@@ -1,5 +1,268 @@
 {
  "mese": "2026-12",
- "nota": "Patti di dicembre in definizione: si caricano quando Federica li approva.",
- "cbe": {}
+ "stato": "attivo",
+ "nota": "Patto CBE di dicembre (15%, on/off), approvato da Federica il 4/12. Pesi: fisso+mobile 70, energia 15, patto 15; Frau e Palermo pista unica fisso+mobile+energia 85, patto 15. Crimi, D'Antonio, Rapisarda, Bigi: patto Italia = tutti i 12 portafogli CBE al 90% del target fisso+mobile (x1,10 e x1,17 sul totale). Gli altri 8: 4 store in focus su fisso o mobile, obiettivo = target di dicembre del negozio in pezzi lordi (file TGT del 3/12 con le modifiche degli AM), sopra quanto fatto a novembre; raggiunto con 3 su 4. Eccezione: Fiorina, Roma Euroma 0204 tenuto anche se pari a novembre. Mastinu: Limbiate sostituito da Carugate col file del 3/12.",
+ "pesi": {
+  "pmi": 70,
+  "energia": 15,
+  "patto": 15
+ },
+ "cbe": {
+  "ANDREA CRIMI": {
+   "tipo": "italia",
+   "percentuale": 90,
+   "target_fisso_mobile": 3949,
+   "obiettivo_fisso_mobile": 3555
+  },
+  "ANDREA NOVO": {
+   "tipo": "focus",
+   "negozi": [
+    {
+     "cdc": "0193",
+     "loc": "TRIESTE",
+     "pista": "m",
+     "obiettivo": 16
+    },
+    {
+     "cdc": "0088",
+     "loc": "VENEZIA",
+     "pista": "m",
+     "obiettivo": 16
+    },
+    {
+     "cdc": "0172",
+     "loc": "PORTOGRUARO",
+     "pista": "m",
+     "obiettivo": 13
+    },
+    {
+     "cdc": "0157",
+     "loc": "MARCON",
+     "pista": "m",
+     "obiettivo": 12
+    }
+   ]
+  },
+  "EMANUELE D'ANTONIO": {
+   "tipo": "italia",
+   "percentuale": 90,
+   "target_fisso_mobile": 3949,
+   "obiettivo_fisso_mobile": 3555
+  },
+  "GIANLUCA SILENZI": {
+   "tipo": "focus",
+   "negozi": [
+    {
+     "cdc": "0174",
+     "loc": "SENIGALLIA",
+     "pista": "m",
+     "obiettivo": 13
+    },
+    {
+     "cdc": "0047",
+     "loc": "TERAMO",
+     "pista": "m",
+     "obiettivo": 17
+    },
+    {
+     "cdc": "0072",
+     "loc": "FERMO",
+     "pista": "m",
+     "obiettivo": 11
+    },
+    {
+     "cdc": "0183",
+     "loc": "MACERATA",
+     "pista": "m",
+     "obiettivo": 15
+    }
+   ]
+  },
+  "MARCO RAPISARDA": {
+   "tipo": "italia",
+   "percentuale": 90,
+   "target_fisso_mobile": 3949,
+   "obiettivo_fisso_mobile": 3555
+  },
+  "MARTINA FRAU": {
+   "tipo": "focus",
+   "negozi": [
+    {
+     "cdc": "0246",
+     "loc": "SESTU",
+     "pista": "m",
+     "obiettivo": 10
+    },
+    {
+     "cdc": "0092",
+     "loc": "CAGLIARI - ELMAS",
+     "pista": "f",
+     "obiettivo": 5
+    },
+    {
+     "cdc": "0166",
+     "loc": "QUARTUCCIU",
+     "pista": "f",
+     "obiettivo": 8
+    },
+    {
+     "cdc": "0202",
+     "loc": "SASSARI",
+     "pista": "m",
+     "obiettivo": 30
+    }
+   ]
+  },
+  "MAURIZIO BIGI": {
+   "tipo": "italia",
+   "percentuale": 90,
+   "target_fisso_mobile": 3949,
+   "obiettivo_fisso_mobile": 3555
+  },
+  "MAURO FIORINA": {
+   "tipo": "focus",
+   "negozi": [
+    {
+     "cdc": "0311",
+     "loc": "ROMA - LIEGI",
+     "pista": "f",
+     "obiettivo": 10
+    },
+    {
+     "cdc": "0332",
+     "loc": "ROMA - COLONNA",
+     "pista": "m",
+     "obiettivo": 25
+    },
+    {
+     "cdc": "0129",
+     "loc": "ROMA TERMINI",
+     "pista": "m",
+     "obiettivo": 19
+    },
+    {
+     "cdc": "0204",
+     "loc": "ROMA - EUROMA",
+     "pista": "m",
+     "obiettivo": 18
+    }
+   ]
+  },
+  "ORIANA PALERMO": {
+   "tipo": "focus",
+   "negozi": [
+    {
+     "cdc": "0300",
+     "loc": "AGRIGENTO",
+     "pista": "m",
+     "obiettivo": 13
+    },
+    {
+     "cdc": "0232",
+     "loc": "MELILLI",
+     "pista": "m",
+     "obiettivo": 15
+    },
+    {
+     "cdc": "0018",
+     "loc": "GRAVINA DI CATANIA",
+     "pista": "f",
+     "obiettivo": 8
+    },
+    {
+     "cdc": "0108",
+     "loc": "RAGUSA",
+     "pista": "m",
+     "obiettivo": 16
+    }
+   ]
+  },
+  "ROSALBA SOMMA": {
+   "tipo": "focus",
+   "negozi": [
+    {
+     "cdc": "0035",
+     "loc": "POMPEI - TORRE ANNUNZIATA",
+     "pista": "m",
+     "obiettivo": 15
+    },
+    {
+     "cdc": "0126",
+     "loc": "NAPOLI",
+     "pista": "m",
+     "obiettivo": 17
+    },
+    {
+     "cdc": "0103",
+     "loc": "PONTECAGNANO",
+     "pista": "m",
+     "obiettivo": 15
+    },
+    {
+     "cdc": "0119",
+     "loc": "MUGNANO DI NAPOLI",
+     "pista": "m",
+     "obiettivo": 16
+    }
+   ]
+  },
+  "STEFANO MASTINU": {
+   "tipo": "focus",
+   "negozi": [
+    {
+     "cdc": "0331",
+     "loc": "BELLINZAGO LOMBARDO",
+     "pista": "m",
+     "obiettivo": 13
+    },
+    {
+     "cdc": "0151",
+     "loc": "CARUGATE",
+     "pista": "m",
+     "obiettivo": 30
+    },
+    {
+     "cdc": "0322",
+     "loc": "MILANO - STAZIONE",
+     "pista": "f",
+     "obiettivo": 6
+    },
+    {
+     "cdc": "0207",
+     "loc": "VIMODRONE",
+     "pista": "f",
+     "obiettivo": 7
+    }
+   ]
+  },
+  "VANESSA MASO": {
+   "tipo": "focus",
+   "negozi": [
+    {
+     "cdc": "0094",
+     "loc": "LONATO DEL GARDA",
+     "pista": "f",
+     "obiettivo": 9
+    },
+    {
+     "cdc": "0192",
+     "loc": "TRENTO",
+     "pista": "m",
+     "obiettivo": 18
+    },
+    {
+     "cdc": "0090",
+     "loc": "VERONA",
+     "pista": "m",
+     "obiettivo": 19
+    },
+    {
+     "cdc": "0053",
+     "loc": "COMACCHIO",
+     "pista": "m",
+     "obiettivo": 12
+    }
+   ]
+  }
+ }
 }

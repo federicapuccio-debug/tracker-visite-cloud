@@ -40,9 +40,8 @@ USCITA = BASE / "visite dati"
 FILE_TARGET = BASE / "dati" / "target.xlsx"
 FOGLIO_TARGET = None   # i fogli si chiamano "<MESE> store" e "<MESE> corner" (None = li trova da solo;
                        # il file di dicembre ha ancora i fogli "NOVEMBRE")
-# dicembre: il file arrivato il 2/12 non ha l'energia -> per decisione di Federica (2/12)
-# si usa provvisoriamente l'energia di novembre, finche' non arriva quella vera
-FILE_TARGET_ENERGIA = BASE / "dati" / "target_energia.xlsx"
+# se un file non ha l'energia, qui il file da cui prenderla (dicembre v1 del 2/12: novembre)
+FILE_TARGET_ENERGIA = None   # il file del 3/12 ha l'energia: nessun file di riserva
 # negozi senza energia in nessuno dei due file: Martignacco era fuori dal file di novembre,
 # il suo target energia di novembre (12) e' quello del Trend al 26.11
 ENERGIA_MANCANTE = {"0305": 12}
@@ -91,6 +90,16 @@ def _leggi_file_target(percorso):
         if r[h.index("CDC")]:
             tgt[str(r[h.index("CDC")]).zfill(4)] = {
                 "f": col(r, "PMI FISSO"), "m": col(r, "PMI MOBILE"), "e": col(r, "TIM ENERGIA")}
+    # dicembre: un foglio "<MESE> Poste" (negozi negli uffici postali), stesso formato degli store
+    poste = [wb[n] for n in wb.sheetnames if n.lower().endswith(" poste")]
+    for ws in poste:
+        righe = list(ws.iter_rows(values_only=True))
+        i = next(i for i, r in enumerate(righe) if r and r[0] == "CDC")
+        h = [str(x).strip() if x else "" for x in righe[i]]
+        for r in righe[i + 1:]:
+            if r[h.index("CDC")]:
+                tgt[str(r[h.index("CDC")]).zfill(4)] = {
+                    "f": col(r, "PMI FISSO"), "m": col(r, "PMI MOBILE"), "e": col(r, "TIM ENERGIA")}
     righe = list(_fogli(wb, "corner").iter_rows(values_only=True))
     i = next(i for i, r in enumerate(righe) if r and "Cdc" in r)
     h = [str(x).strip() if x else "" for x in righe[i]]
