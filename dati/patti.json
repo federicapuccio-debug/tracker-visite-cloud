@@ -1,7 +1,7 @@
 {
  "mese": "2026-12",
  "stato": "attivo",
- "nota": "Patto CBE di dicembre (15%, on/off), approvato da Federica il 4/12. Pesi: fisso+mobile 70, energia 15, patto 15; Frau e Palermo pista unica fisso+mobile+energia 85, patto 15. Crimi, D'Antonio, Rapisarda, Bigi: patto Italia = tutti i 12 portafogli CBE al 90% del target fisso+mobile (x1,10 e x1,17 sul totale). Gli altri 8: 4 store in focus su fisso o mobile, obiettivo = target di dicembre del negozio in pezzi lordi (file TGT del 3/12 con le modifiche degli AM), sopra quanto fatto a novembre; raggiunto con 3 su 4. Eccezione: Fiorina, Roma Euroma 0204 tenuto anche se pari a novembre. Mastinu: Limbiate sostituito da Carugate col file del 3/12.",
+ "nota": "Patto CBE di dicembre (15%, on/off), approvato da Federica il 4/12. Pesi: fisso+mobile 70, energia 15, patto 15; Frau e Palermo pista unica fisso+mobile+energia 85, patto 15. Tutti i 12 CBE: 4 negozi in focus (solo store), tutti su fisso o mobile; obiettivo = target di dicembre del negozio sulla pista in pezzi lordi (fisso x1,10, mobile x1,17, arrotondato in su), scelto solo se sopra quanto fatto a novembre (realtime 1-30/11; trend al 26.11 per i negozi assenti dal realtime); si parte dai negozi di novembre, altrimenti altra pista, altrimenti sostituito con lo store del CBE che a novembre ha mancato piu' pezzi. Raggiunto con almeno 3 su 4. Eccezione: Fiorina, Roma Euroma 0204 tenuto comunque (mobile 18, fatti 18). 4/12 pomeriggio: Crimi, D'Antonio, Rapisarda e Bigi passano dal patto Italia (90% di squadra) ai 4 negozi in focus come gli altri (decisione di Federica).",
  "pesi": {
   "pmi": 70,
   "energia": 15,
@@ -9,10 +9,33 @@
  },
  "cbe": {
   "ANDREA CRIMI": {
-   "tipo": "italia",
-   "percentuale": 90,
-   "target_fisso_mobile": 3949,
-   "obiettivo_fisso_mobile": 3555
+   "tipo": "focus",
+   "negozi": [
+    {
+     "cdc": "0019",
+     "loc": "VENARIA REALE",
+     "pista": "m",
+     "obiettivo": 16
+    },
+    {
+     "cdc": "0159",
+     "loc": "MONCALIERI",
+     "pista": "m",
+     "obiettivo": 15
+    },
+    {
+     "cdc": "0020",
+     "loc": "CREMA",
+     "pista": "m",
+     "obiettivo": 13
+    },
+    {
+     "cdc": "0115",
+     "loc": "VERCELLI",
+     "pista": "m",
+     "obiettivo": 15
+    }
+   ]
   },
   "ANDREA NOVO": {
    "tipo": "focus",
@@ -44,10 +67,33 @@
    ]
   },
   "EMANUELE D'ANTONIO": {
-   "tipo": "italia",
-   "percentuale": 90,
-   "target_fisso_mobile": 3949,
-   "obiettivo_fisso_mobile": 3555
+   "tipo": "focus",
+   "negozi": [
+    {
+     "cdc": "0144",
+     "loc": "MORTARA",
+     "pista": "m",
+     "obiettivo": 15
+    },
+    {
+     "cdc": "0139",
+     "loc": "SAN GIULIANO MILANESE",
+     "pista": "m",
+     "obiettivo": 18
+    },
+    {
+     "cdc": "0188",
+     "loc": "PARONA",
+     "pista": "m",
+     "obiettivo": 13
+    },
+    {
+     "cdc": "0141",
+     "loc": "SAN MARTINO SICCOMARIO",
+     "pista": "m",
+     "obiettivo": 33
+    }
+   ]
   },
   "GIANLUCA SILENZI": {
    "tipo": "focus",
@@ -79,10 +125,33 @@
    ]
   },
   "MARCO RAPISARDA": {
-   "tipo": "italia",
-   "percentuale": 90,
-   "target_fisso_mobile": 3949,
-   "obiettivo_fisso_mobile": 3555
+   "tipo": "focus",
+   "negozi": [
+    {
+     "cdc": "0171",
+     "loc": "CAMPI BISENZIO",
+     "pista": "m",
+     "obiettivo": 20
+    },
+    {
+     "cdc": "0324",
+     "loc": "FIRENZE - CALZAIUOLI",
+     "pista": "m",
+     "obiettivo": 25
+    },
+    {
+     "cdc": "0219",
+     "loc": "LATINA",
+     "pista": "f",
+     "obiettivo": 7
+    },
+    {
+     "cdc": "0223",
+     "loc": "FIRENZE - STAZIONE",
+     "pista": "m",
+     "obiettivo": 17
+    }
+   ]
   },
   "MARTINA FRAU": {
    "tipo": "focus",
@@ -114,10 +183,33 @@
    ]
   },
   "MAURIZIO BIGI": {
-   "tipo": "italia",
-   "percentuale": 90,
-   "target_fisso_mobile": 3949,
-   "obiettivo_fisso_mobile": 3555
+   "tipo": "focus",
+   "negozi": [
+    {
+     "cdc": "0214",
+     "loc": "MODENA",
+     "pista": "m",
+     "obiettivo": 18
+    },
+    {
+     "cdc": "0048",
+     "loc": "SAVIGNANO SUL RUBICONE",
+     "pista": "m",
+     "obiettivo": 12
+    },
+    {
+     "cdc": "0164",
+     "loc": "ERBUSCO",
+     "pista": "m",
+     "obiettivo": 19
+    },
+    {
+     "cdc": "0233",
+     "loc": "STEZZANO",
+     "pista": "m",
+     "obiettivo": 19
+    }
+   ]
   },
   "MAURO FIORINA": {
    "tipo": "focus",
