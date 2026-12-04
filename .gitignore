@@ -2,3 +2,4 @@ visite dati/
 __pycache__/
 *.pyc
 ~$*
+tracker push/
