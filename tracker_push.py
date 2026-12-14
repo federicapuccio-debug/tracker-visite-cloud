@@ -15,6 +15,8 @@ Uso (dalla cartella cruscotto realtime, dopo visite_dati.py):
   python tracker_push.py fatto N           -> dopo una db_write riuscita del lotto N
   python tracker_push.py versione PATH V   -> corregge la versione di un documento (es. dopo un rifiuto);
                                               al prossimo 'prepara' quel documento si riscrive intero
+  python tracker_push.py versioni VERSIONI -> dopo un rifiuto: tutte le versioni lette dal database
+                                              (stesso formato di sotto), poi 'prepara' riscrive tutto
   python tracker_push.py tutto VERSIONI    -> senza memoria dei caricamenti (giro nel cloud): un "set"
                                               intero per ogni documento; VERSIONI e' un file JSON
                                               {"portafogli/<cbe>": versione, "meta/stato": versione}
@@ -49,6 +51,12 @@ def statico(doc):
     return d
 
 
+def con_prod(stat, prod):
+    """Documento da scrivere: i campi fissi e la produzione in "p". Nota: solo la pagina dal 4/12
+    in poi legge "p"; una versione condivisa piu' vecchia mostra zero (va riappuntata l'ultima)."""
+    return dict(stat, p=prod)
+
+
 def chiave(x):
     return json.dumps(x, ensure_ascii=False, sort_keys=True)
 
@@ -73,15 +81,14 @@ def prepara():
         prod = {n["cdc"]: {g: v for g, v in n.get("prod", {}).items() if g >= dal} for n in doc["negozi"]}
         prod = {c: g for c, g in prod.items() if g}
         if path not in st["versioni"]:
-            data = dict(stat, p=prod)
-            ops.append({"op": "set", "path": path, "data": data})
+            ops.append({"op": "set", "path": path, "data": con_prod(stat, prod)})
             nuovi[path] = {"cbe": cbe, "base": {}, "p": prod, "statico": chiave(stat)}
             continue
         base = st["base"].get(cbe, {})
         p_db = st["p"].get(cbe, {})
         if chiave(stat) != st["statico"].get(cbe):
             # cambiano target, patto o negozi: si riscrive tutto il documento (set), cosi' non restano campi vecchi
-            ops.append({"op": "set", "path": path, "ifVersion": st["versioni"][path], "data": dict(stat, p=prod)})
+            ops.append({"op": "set", "path": path, "ifVersion": st["versioni"][path], "data": con_prod(stat, prod)})
             nuovi[path] = {"cbe": cbe, "base": {}, "p": prod, "statico": chiave(stat)}
             continue
         data = {}
@@ -186,6 +193,21 @@ def versione(path, v):
     print("%s -> versione %s (al prossimo 'prepara' si riscrive intero)" % (path, v))
 
 
+def versioni(file_versioni):
+    """Dopo che qualcun altro (il giro nel cloud) ha scritto il tracker: prende tutte le versioni
+    lette dal database e al prossimo 'prepara' riscrive interi i documenti."""
+    ver = json.loads(Path(file_versioni).read_text(encoding="utf-8"))
+    st = carica(STATO, {"versioni": {}, "base": {}, "p": {}, "statico": {}, "meta": None})
+    for path, v in ver.items():
+        st["versioni"][path] = int(v)
+        if path == "meta/stato":
+            st["meta"] = None
+        else:
+            st["statico"].pop(path.split("/", 1)[1], None)
+    salva(STATO, st)
+    print("Versioni aggiornate per %d documenti: al prossimo 'prepara' si riscrivono interi." % len(ver))
+
+
 def tutto(file_versioni):
     DIR.mkdir(exist_ok=True)
     for f in DIR.glob("lotto_*.json"):
@@ -200,7 +222,7 @@ def tutto(file_versioni):
             continue
         doc = json.loads(f.read_text(encoding="utf-8"))
         prod = {n["cdc"]: {g: v for g, v in n.get("prod", {}).items() if g >= dal} for n in doc["negozi"]}
-        ops.append({"op": "set", "path": "portafogli/" + doc["cbe"], "data": dict(statico(doc), p={c: g for c, g in prod.items() if g})})
+        ops.append({"op": "set", "path": "portafogli/" + doc["cbe"], "data": con_prod(statico(doc), {c: g for c, g in prod.items() if g})})
     ops.append({"op": "set", "path": "meta/stato", "data": stato_file})
     for op in ops:
         if op["path"] in ver:
@@ -219,6 +241,8 @@ if __name__ == "__main__":
         fatto(a[1])
     elif a[:1] == ["versione"] and len(a) == 3:
         versione(a[1], a[2])
+    elif a[:1] == ["versioni"] and len(a) == 2:
+        versioni(a[1])
     elif a[:1] == ["tutto"] and len(a) == 2:
         tutto(a[1])
     else:
